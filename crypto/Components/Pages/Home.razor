@@ -1,0 +1,114 @@
+﻿
+
+
+@page "/crypto-exchange"
+@using System.Net.Http
+@inject HttpClient Http
+
+<h3>💰 Криптобиржа</h3>
+
+<div class="exchange-container">
+    <div class="trading-pairs">
+        <h4>Торговые пары</h4>
+        @if (cryptoPairs == null)
+        {
+            <p>Загрузка данных...</p>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Пара</th>
+                        <th>Цена</th>
+                        <th>Изменение</th>
+                        <th>Объем</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pair in cryptoPairs)
+                    {
+                        <tr @onclick="() => SelectPair(pair)">
+                            <td>@pair.Name</td>
+                            <td>$@pair.Price.ToString("F2")</td>
+                            <td class="@(pair.Change24h >= 0 ? "positive" : "negative")">
+                                @pair.Change24h.ToString("F2")%
+                            </td>
+                            <td>@pair.Volume.ToString("F0")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="trading-interface">
+        <h4>Торговля: @selectedPair?.Name</h4>
+        @if (selectedPair != null)
+        {
+            <div class="trade-form">
+                <div class="form-group">
+                    <label>Цена: $@selectedPair.Price.ToString("F2")</label>
+                </div>
+                <div class="form-group">
+                    <label>Количество:</label>
+                    <input type="number" @bind="tradeAmount" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>Итого: $@((tradeAmount * selectedPair.Price).ToString("F2"))</label>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-success" @onclick="Buy">Купить</button>
+                    <button class="btn btn-danger" @onclick="Sell">Продать</button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<CryptoPair> cryptoPairs = new();
+    private CryptoPair? selectedPair;
+    private decimal tradeAmount = 1.0m;
+
+    protected override async Task OnInitializedAsync()
+    {
+        
+        cryptoPairs = new List<CryptoPair>
+        {
+            new CryptoPair { Name = "BTC/USDT", Price = 45000.50m, Change24h = 2.5m, Volume = 2500000000 },
+            new CryptoPair { Name = "ETH/USDT", Price = 3200.75m, Change24h = -1.2m, Volume = 1200000000 },
+            new CryptoPair { Name = "SOL/USDT", Price = 150.25m, Change24h = 5.8m, Volume = 500000000 },
+            new CryptoPair { Name = "ADA/USDT", Price = 0.85m, Change24h = 0.3m, Volume = 300000000 }
+        };
+
+        selectedPair = cryptoPairs.First();
+        await base.OnInitializedAsync();
+    }
+
+    private void SelectPair(CryptoPair pair)
+    {
+        selectedPair = pair;
+        StateHasChanged();
+    }
+
+    private void Buy()
+    {
+        
+        Console.WriteLine($"Покупка {tradeAmount} {selectedPair?.Name} за ${tradeAmount * (selectedPair?.Price ?? 0)}");
+    }
+
+    private void Sell()
+    {
+        
+        Console.WriteLine($"Продажа {tradeAmount} {selectedPair?.Name} за ${tradeAmount * (selectedPair?.Price ?? 0)}");
+    }
+
+    public class CryptoPair
+    {
+        public string Name { get; set; } = string.Empty;
+        public decimal Price { get; set; }
+        public decimal Change24h { get; set; }
+        public decimal Volume { get; set; }
+    }
+}
